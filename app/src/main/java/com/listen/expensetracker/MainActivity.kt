@@ -60,6 +60,10 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         
         val prefManager = ExpenseDataStoreManager.getInstance(applicationContext)
+        
+        // 核心安全保障机制：在 Activity 作用域中持续监听偏好设置流，并同步更新内存缓存 (latestPreferences)。
+        // 目的：保证 AppSecurityCoordinator 在 setContent (UI挂载) 之前以及生命周期回调 (onStart/onResume/onPause) 中，
+        // 都能零延迟、同步读取到最新的安全偏好（如指纹锁开关、超时时长、防窥屏设置），避免 DataStore 异步加载延迟导致指纹锁漏弹或闪烁。
         lifecycleScope.launch {
             prefManager.preferencesFlow.collect {
                 latestPreferences = it
