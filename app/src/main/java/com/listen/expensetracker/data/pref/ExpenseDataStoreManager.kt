@@ -36,20 +36,35 @@ class ExpenseDataStoreManager(context: Context) : BaseDataStoreManager(context.a
             }
         }
 
+        /** 结算货币符号 (如 "￥", "$", "€") */
         val KEY_CURRENCY_SYMBOL = stringPreferencesKey("expense_currency_symbol")
+        /** 每月全局预算总额 */
         val KEY_MONTHLY_BUDGET = doublePreferencesKey("expense_monthly_budget")
+        /** 自定义资产账户列表的 JSON 序列化字符串 */
         val KEY_CUSTOM_ACCOUNTS = stringPreferencesKey("expense_custom_accounts")
+        /** 是否开启 Google Drive 云端自动备份功能 */
         val KEY_AUTO_BACKUP_DRIVE = booleanPreferencesKey("expense_auto_backup_drive")
+        /** 是否仅在 Wi-Fi 网络连接时执行自动云端备份 */
         val KEY_AUTO_BACKUP_WIFI_ONLY = booleanPreferencesKey("expense_auto_backup_wifi_only")
+        /** 上次成功备份的数据哈希校验码 (用于云端备份静默脏检查与防抖) */
         val KEY_LAST_BACKUP_HASH = stringPreferencesKey("expense_last_backup_hash")
+        /** 是否开启开发者/高级运维模式 */
         val KEY_DEVELOPER_MODE = booleanPreferencesKey("expense_developer_mode")
+        /** 是否隐藏/遮罩金额明细 (全局防窥隐额模式) */
         val KEY_HIDE_BALANCE = booleanPreferencesKey("expense_hide_balance")
+        /** 各分类预算占总预算的分配比例序列化字符串 (格式："cat1:0.3,cat2:0.2") */
         val KEY_CATEGORY_BUDGETS = stringPreferencesKey("expense_category_budgets")
+        /** 是否开启生物识别 (指纹/面容) 或系统凭据应用安全锁 */
         val KEY_BIOMETRIC_LOCK_ENABLED = booleanPreferencesKey("expense_biometric_lock_enabled")
+        /** 应用退入后台后自动锁定等待超时时间 (单位：秒，0 表示立即锁定) */
         val KEY_LOCK_TIMEOUT_SECONDS = intPreferencesKey("expense_lock_timeout_seconds")
+        /** 是否在多任务最近应用预览列表中启用安全防窥保护遮罩 */
         val KEY_RECENT_APPS_SHIELD_ENABLED = booleanPreferencesKey("expense_recent_apps_shield_enabled")
+        /** 是否开启手势/摇一摇快速隐藏金额防窥功能 */
         val KEY_SHAKE_TO_HIDE_BALANCE_ENABLED = booleanPreferencesKey("expense_shake_to_hide_balance_enabled")
+        /** 是否开启 APM 性能与日志监控悬浮窗 */
         val KEY_APM_FLOATING_WINDOW_ENABLED = booleanPreferencesKey("expense_apm_floating_enabled")
+        /** 深色模式下是否开启 AMOLED 纯黑背景节能模式 */
         val KEY_PURE_BLACK_DARK = booleanPreferencesKey("expense_pure_black_dark")
     }
 
@@ -151,6 +166,13 @@ class ExpenseDataStoreManager(context: Context) : BaseDataStoreManager(context.a
 
     suspend fun setHideBalance(hide: Boolean) {
         appContext.archDataStore.edit { prefs -> prefs[KEY_HIDE_BALANCE] = hide }
+    }
+
+    suspend fun toggleHideBalance() {
+        appContext.archDataStore.edit { prefs ->
+            val current = prefs[KEY_HIDE_BALANCE] ?: false
+            prefs[KEY_HIDE_BALANCE] = !current
+        }
     }
 
     suspend fun setBiometricLockEnabled(enabled: Boolean) {

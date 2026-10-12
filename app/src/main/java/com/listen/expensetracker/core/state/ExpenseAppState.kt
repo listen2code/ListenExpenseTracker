@@ -7,15 +7,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.listen.expensetracker.data.pref.ExpenseDataStoreManager
 import com.listen.expensetracker.features.transactions.viewmodel.TransactionsIntent
 import com.listen.expensetracker.features.transactions.viewmodel.TransactionsViewModel
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 /**
  * Sealed definition of all Global App-Level Overlays (Modals, Floating Bubbles, HUDs).
@@ -31,7 +35,9 @@ sealed interface AppOverlay {
  */
 class ExpenseAppState(
     val transactionsViewModel: TransactionsViewModel,
-    val snackbarHostState: SnackbarHostState
+    val snackbarHostState: SnackbarHostState,
+    private val prefManager: ExpenseDataStoreManager,
+    private val coroutineScope: CoroutineScope
 ) {
     /**
      * 系统级意图管道 (Intent Channel)。
@@ -57,10 +63,12 @@ class ExpenseAppState(
 
     /**
      * 手势/摇一摇切换全局防窥余额遮罩。
+     * 在 DataStore 事务中原子化反转当前状态，无缝广播至全应用。
      */
     fun toggleHideBalance() {
-        val currentHide = transactionsViewModel.viewState.value.hideBalance
-        transactionsViewModel.handleIntent(TransactionsIntent.ToggleHideBalance(!currentHide))
+        coroutineScope.launch {
+            prefManager.toggleHideBalance()
+        }
     }
 
     /**
@@ -139,12 +147,14 @@ class ExpenseAppState(
  */
 @Composable
 fun rememberExpenseAppState(
-    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    coroutineScope: CoroutineScope = rememberCoroutineScope()
 ): ExpenseAppState {
     val app = LocalContext.current.applicationContext as Application
+    val prefManager = remember { ExpenseDataStoreManager.getInstance(app) }
     val transactionsViewModel: TransactionsViewModel = viewModel(factory = TransactionsViewModel.Factory(app))
 
-    return remember(transactionsViewModel, snackbarHostState) {
-        ExpenseAppState(transactionsViewModel, snackbarHostState)
+    return remember(transactionsViewModel, snackbarHostState, prefManager, coroutineScope) {
+        ExpenseAppState(transactionsViewModel, snackbarHostState, prefManager, coroutineScope)
     }
 }
