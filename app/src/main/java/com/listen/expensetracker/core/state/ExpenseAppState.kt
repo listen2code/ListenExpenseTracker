@@ -15,6 +15,7 @@ import com.listen.expensetracker.features.transactions.viewmodel.TransactionsVie
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
 
 /**
  * Sealed definition of all Global App-Level Overlays (Modals, Floating Bubbles, HUDs).
@@ -52,6 +53,22 @@ class ExpenseAppState(
 
     fun markReady() {
         if (!isInitialReady) isInitialReady = true
+    }
+
+    /**
+     * 手势/摇一摇切换全局防窥余额遮罩。
+     */
+    fun toggleHideBalance() {
+        val currentHide = transactionsViewModel.viewState.value.hideBalance
+        transactionsViewModel.handleIntent(TransactionsIntent.ToggleHideBalance(!currentHide))
+    }
+
+    /**
+     * 等待首屏基础数据加载完成并标记应用状态就绪。
+     */
+    suspend fun awaitInitialDataReady() {
+        transactionsViewModel.viewState.first { !it.isLoading }
+        markReady()
     }
 
     /**

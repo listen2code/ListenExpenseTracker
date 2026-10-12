@@ -20,7 +20,6 @@ import com.listen.expensetracker.core.state.openRecurringTransactions
 import com.listen.expensetracker.data.model.AppConstants
 import com.listen.expensetracker.data.model.AppConstants.DeepLink
 import com.listen.expensetracker.data.pref.ExpensePreferences
-import com.listen.expensetracker.features.transactions.viewmodel.TransactionsIntent
 import com.listen.expensetracker.widget.ListenExpenseAppWidgetProvider
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -52,10 +51,7 @@ fun AppSideEffectHandler(
 
         // 初始化传感器探测器
         val shakeDetector = ShakeDetector(
-            onShake = {
-                val currentHide = appState.transactionsViewModel.viewState.value.hideBalance
-                appState.transactionsViewModel.handleIntent(TransactionsIntent.ToggleHideBalance(!currentHide))
-            }
+            onShake = { appState.toggleHideBalance() }
         )
 
         // 观察 Lifecycle 状态，确保只有在 App 位于前台（Resume）时才激活传感器，节省电量
@@ -102,8 +98,7 @@ fun AppSideEffectHandler(
 
         // 子任务 2：首次加载成功后，永久标记 App 为就绪状态（无需在 Composable 层 collectAsState 引发无效重组）
         launch {
-            appState.transactionsViewModel.viewState.first { !it.isLoading }
-            appState.markReady()
+            appState.awaitInitialDataReady()
         }
     }
 }

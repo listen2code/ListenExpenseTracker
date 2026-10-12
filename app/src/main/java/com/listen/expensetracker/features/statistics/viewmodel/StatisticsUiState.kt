@@ -59,7 +59,7 @@ data class StatisticsUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val accentColor: AccentColor = AccentColor.EMERALD,
     val showMonthPicker: Boolean = false,
-    val hideAmount: Boolean = false,
+    val hideBalance: Boolean = false,
     val isLoading: Boolean = false
 )
 
@@ -82,7 +82,7 @@ sealed interface StatisticsIntent {
     data class SetYearOffset(val offset: Int) : StatisticsIntent
     data class SelectYear(val offset: Int) : StatisticsIntent
     data class ChangeStatisticsTab(val tab: StatisticsTab) : StatisticsIntent
-    data class ToggleHideAmount(val hide: Boolean) : StatisticsIntent
+    data class ToggleHideBalance(val hide: Boolean) : StatisticsIntent
     data object OpenMonthPicker : StatisticsIntent
     data object DismissMonthPicker : StatisticsIntent
     data object ScrollToTop : StatisticsIntent

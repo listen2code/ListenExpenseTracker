@@ -124,7 +124,7 @@ fun StatisticsContentList(
                 monthOffset = monthOffset,
                 currencySymbol = sym,
                 lang = lang,
-                hideAmount = state.hideAmount,
+                hideAmount = state.hideBalance,
                 onCategoryClick = onCategoryClick
             )
         }
@@ -146,9 +146,9 @@ fun StatisticsContentList(
                             points = calc.dailyTrendPoints,
                             chartHeight = AppDimens.ChartHeightStandard,
                             currencySymbol = sym,
-                            hideAmount = state.hideAmount,
+                            hideAmount = state.hideBalance,
                             maxLabel = AppStrings.CHART_MAX.tr().format(sym, maxDailyVal),
-                            totalLabel = if (state.hideAmount) "••••" else "$sym${calc.totalExpense.formatAmount()}",
+                            totalLabel = if (state.hideBalance) "••••" else "$sym${calc.totalExpense.formatAmount()}",
                             onTooltipClick = onDateClick?.let { cb -> { pt -> pt.label.toIntOrNull()?.let { day -> cb(day, pt.subLabel ?: "") } } },
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -173,7 +173,7 @@ fun StatisticsContentList(
                     currencySymbol = sym,
                     lang = lang,
                     modifier = Modifier.fillMaxWidth(),
-                    hideAmount = state.hideAmount,
+                    hideAmount = state.hideBalance,
                     onMaxTransactionClick = onTransactionClick
                 )
             }
@@ -203,7 +203,7 @@ fun StatisticsContentList(
                                 rank = index + 1,
                                 share = item,
                                 currencySymbol = sym,
-                                hideAmount = state.hideAmount,
+                                hideAmount = state.hideBalance,
                                 lang = lang,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = onCategoryClick?.let { { it(item.label) } }

@@ -78,7 +78,7 @@ fun AnnualStatisticsContentList(
                 summaries = calc.annualSummaries,
                 currencySymbol = sym,
                 lang = lang,
-                hideAmount = state.hideAmount,
+                hideAmount = state.hideBalance,
                 modifier = Modifier.fillMaxWidth(),
                 onNavigateToTransactionsMonth = onNavigateToTransactionsMonth?.let { cb ->
                     { monthIndex ->
@@ -100,7 +100,7 @@ fun AnnualStatisticsContentList(
                 isExpenseTab = isExpenseTab,
                 currencySymbol = sym,
                 lang = lang,
-                hideAmount = state.hideAmount,
+                hideAmount = state.hideBalance,
                 key = yearOffset,
                 onCategoryClick = onAnnualCategoryClick?.let { cb -> { cat -> cb(calc.year, cat) } }
             )
@@ -123,9 +123,9 @@ fun AnnualStatisticsContentList(
                             points = calc.monthlyTrendPoints,
                             chartHeight = AppDimens.ChartHeightStandard,
                             currencySymbol = sym,
-                            hideAmount = state.hideAmount,
+                            hideAmount = state.hideBalance,
                             maxLabel = AppStrings.CHART_MAX.tr().format(sym, maxMonthlyVal),
-                            totalLabel = if (state.hideAmount) "••••" else "$sym${calc.totalExpense.formatAmount()}",
+                            totalLabel = if (state.hideBalance) "••••" else "$sym${calc.totalExpense.formatAmount()}",
                             onTooltipClick = onNavigateToTransactionsMonth?.let { cb ->
                                 { pt ->
                                     val monthIdx = calc.monthlyTrendPoints.indexOf(pt) + 1
@@ -161,7 +161,7 @@ fun AnnualStatisticsContentList(
                     lang = lang,
                     modifier = Modifier.fillMaxWidth(),
                     averageLabel = if (expenseTab) AppStrings.STATS_MONTH_AVG_EXPENSE.tr() else AppStrings.STATS_MONTH_AVG_INCOME.tr(),
-                    hideAmount = state.hideAmount,
+                    hideAmount = state.hideBalance,
                     onMaxTransactionClick = onTransactionClick
                 )
             }
@@ -191,7 +191,7 @@ fun AnnualStatisticsContentList(
                                 rank = index + 1,
                                 share = item,
                                 currencySymbol = sym,
-                                hideAmount = state.hideAmount,
+                                hideAmount = state.hideBalance,
                                 lang = lang,
                                 modifier = Modifier.fillMaxWidth(),
                                 onClick = onAnnualCategoryClick?.let { cb -> { cb(calc.year, item.label) } }

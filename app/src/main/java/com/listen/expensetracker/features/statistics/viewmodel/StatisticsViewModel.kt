@@ -70,7 +70,7 @@ class StatisticsViewModel(
             is StatisticsIntent.ChangeStatisticsTab -> {
                 updateState { copy(statisticsTab = intent.tab) }
             }
-            is StatisticsIntent.ToggleHideAmount -> {
+            is StatisticsIntent.ToggleHideBalance -> {
                 viewModelScope.launch { prefManager.setHideBalance(intent.hide) }
             }
             is StatisticsIntent.OpenMonthPicker -> updateState { copy(showMonthPicker = true) }
@@ -93,7 +93,7 @@ class StatisticsViewModel(
                     remainingBudget = (budget - totalExpense).coerceAtLeast(0.0),
                     budgetUsageRatio = ratio,
                     isOverBudget = totalExpense > budget,
-                    hideAmount = prefs.hideBalance
+                    hideBalance = prefs.hideBalance
                 )
             }
             applyCalculations(dao.getAllTransactions())

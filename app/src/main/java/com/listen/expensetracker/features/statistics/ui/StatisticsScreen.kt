@@ -16,8 +16,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import com.listen.expensetracker.core.i18n.tr
+import com.listen.expensetracker.core.state.NavTab
 import com.listen.expensetracker.data.db.TransactionEntity
 import com.listen.expensetracker.data.i18n.AppStrings
+import com.listen.expensetracker.data.model.AppConstants
 import com.listen.expensetracker.data.model.AppDimens
 import com.listen.expensetracker.features.common.components.MonthNavigationCapsule
 import com.listen.expensetracker.features.common.components.PAGER_BASE_INDEX
@@ -31,10 +33,6 @@ import com.listen.expensetracker.features.statistics.viewmodel.StatisticsUiState
 import com.listen.expensetracker.features.statistics.viewmodel.StatisticsViewModel
 import com.listen.uicomponent.components.BaseScreenScaffold
 import com.listen.uicomponent.components.CommonSegmentedControl
-import java.util.Calendar
-import com.listen.expensetracker.data.model.AppConstants
-
-import com.listen.expensetracker.core.state.NavTab
 import kotlinx.coroutines.flow.SharedFlow
 
 /**
@@ -94,9 +92,9 @@ fun StatisticsScreen(
             )
         },
         actions = {
-            IconButton(onClick = { viewModel?.handleIntent(StatisticsIntent.ToggleHideAmount(!state.hideAmount)) }) {
+            IconButton(onClick = { viewModel?.handleIntent(StatisticsIntent.ToggleHideBalance(!state.hideBalance)) }) {
                 Icon(
-                    imageVector = if (state.hideAmount) Icons.Default.VisibilityOff else Icons.Default.Visibility,
+                    imageVector = if (state.hideBalance) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                     contentDescription = AppConstants.ContentDescription.TOGGLE_AMOUNT,
                     tint = MaterialTheme.colorScheme.primary
                 )

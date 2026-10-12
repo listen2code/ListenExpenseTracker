@@ -26,7 +26,7 @@ class StatisticsUiStateTest {
         assertEquals(ThemeMode.SYSTEM, state.themeMode)
         assertEquals(AccentColor.EMERALD, state.accentColor)
         assertFalse(state.showMonthPicker)
-        assertFalse(state.hideAmount)
+        assertFalse(state.hideBalance)
         assertFalse(state.isLoading)
     }
 
@@ -41,7 +41,7 @@ class StatisticsUiStateTest {
         val intentChangeTab = StatisticsIntent.ChangeStatisticsTab(StatisticsTab.INCOME)
         assertEquals(StatisticsTab.INCOME, intentChangeTab.tab)
 
-        val intentToggleHide = StatisticsIntent.ToggleHideAmount(true)
+        val intentToggleHide = StatisticsIntent.ToggleHideBalance(true)
         assertTrue(intentToggleHide.hide)
         
         val intentOpenPicker = StatisticsIntent.OpenMonthPicker
