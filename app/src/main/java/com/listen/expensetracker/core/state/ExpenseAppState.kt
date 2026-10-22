@@ -5,6 +5,7 @@ import android.content.Intent
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -12,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.listen.expensetracker.data.pref.ExpenseDataStoreManager
-import com.listen.expensetracker.features.transactions.viewmodel.TransactionsIntent
 import com.listen.expensetracker.features.transactions.viewmodel.TransactionsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.channels.Channel
@@ -72,10 +72,17 @@ class ExpenseAppState(
     }
 
     /**
-     * 等待首屏基础数据加载完成并标记应用状态就绪。
+     * 等待首屏基础数据 (DataStore 偏好设置) 加载完成并标记应用状态就绪。
+     *
+     * 【可靠性与原理分析】：
+     * 1. 绝对可靠：Jetpack DataStore 的 Flow 保证在冷启动时，只要完成首次磁盘读取，就会立即发射首个元素。
+     *    Kotlin 的 [first] 挂起函数会安全等待这第一次发射，并在拿到数据后瞬间解除挂起，绝不会死锁或永久挂起。
+     * 2. 防卡死兜底：相比于监听复杂的 ViewModel MVI 状态（如等待数据库计算），DataStore 的读取通常在 10-30ms 内完成。
+     *    即便磁盘读取异常，DataStore 内部也会捕获并返回默认配置对象，确保 SplashScreen 永远能顺畅消退。
+     * 3. 彻底解耦：去除了对 TransactionsViewModel 的强依赖，实现了启动控制与业务逻辑的解耦。
      */
     suspend fun awaitInitialDataReady() {
-        transactionsViewModel.viewState.first { !it.isLoading }
+        prefManager.preferencesFlow.first()
         markReady()
     }
 
@@ -97,16 +104,14 @@ class ExpenseAppState(
     var targetUpdateVersion by mutableStateOf<String?>(null)
 
     /**
-     * 当前活跃的月份偏移量（由主流水数据中心直接提供）。
+     * 当前活跃的月份偏移量（默认 0 表示当前月）。
      */
-    val activeMonthOffset: Int
-        get() = transactionsViewModel.viewState.value.selectedMonthOffset
+    var activeMonthOffset by mutableIntStateOf(0)
 
     /**
-     * 当前活跃的年份偏移量。
+     * 当前活跃的年份偏移量（默认 0 表示当前年）。
      */
-    val activeYearOffset: Int
-        get() = transactionsViewModel.viewState.value.selectedYearOffset
+    var activeYearOffset by mutableIntStateOf(0)
 
     /**
      * 切换底部导航 Tab。
@@ -129,16 +134,13 @@ class ExpenseAppState(
 
     /**
      * 回到顶部事件流。
-     * 当用户双击底部 Tab 时触发，各 Screen 的 Effects 独立消费。
+     * 当用户双击底部 Tab 时触发，各 Screen 的 Effects 通过监听 scrollToTopEvents 独立响应 UI 滚动。
      */
     private val _scrollToTopEvents = MutableSharedFlow<NavTab>(replay = 0, extraBufferCapacity = 1)
     val scrollToTopEvents = _scrollToTopEvents.asSharedFlow()
 
     fun triggerScrollToTop(tab: NavTab) {
         _scrollToTopEvents.tryEmit(tab)
-        if (tab == NavTab.TRANSACTIONS) {
-            transactionsViewModel.handleIntent(TransactionsIntent.ScrollToTop)
-        }
     }
 }
 
