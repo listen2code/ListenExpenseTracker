@@ -1,10 +1,13 @@
 package com.listen.expensetracker.core.state
 
 import androidx.compose.material3.SnackbarHostState
+import com.listen.expensetracker.data.pref.ExpenseDataStoreManager
 import com.listen.expensetracker.features.transactions.viewmodel.TransactionPeriod
 import com.listen.expensetracker.features.transactions.viewmodel.TransactionsIntent
 import com.listen.expensetracker.features.transactions.viewmodel.TransactionsUiState
 import com.listen.expensetracker.features.transactions.viewmodel.TransactionsViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
@@ -22,6 +25,7 @@ class ExpenseAppStateTest {
 
     private val transactionsViewModel: TransactionsViewModel = mock()
     private val snackbarHostState: SnackbarHostState = mock()
+    private val prefManager: ExpenseDataStoreManager = mock()
     private val txState = MutableStateFlow(TransactionsUiState())
 
     private lateinit var appState: ExpenseAppState
@@ -31,7 +35,9 @@ class ExpenseAppStateTest {
         whenever(transactionsViewModel.viewState).thenReturn(txState)
         appState = ExpenseAppState(
             transactionsViewModel = transactionsViewModel,
-            snackbarHostState = snackbarHostState
+            snackbarHostState = snackbarHostState,
+            prefManager = prefManager,
+            coroutineScope = CoroutineScope(Dispatchers.Unconfined)
         )
     }
 
