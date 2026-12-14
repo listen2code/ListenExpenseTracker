@@ -85,9 +85,18 @@ class ExpenseAppStateTest {
     }
 
     @Test
-    fun triggerScrollToTop_transactions_triggersViewModelScroll() {
+    fun triggerScrollToTop_transactions_emitsEvent() = runTest {
+        var received: NavTab? = null
+        val job = launch {
+            appState.scrollToTopEvents.collect {
+                received = it
+            }
+        }
+        testScheduler.runCurrent()
         appState.triggerScrollToTop(NavTab.TRANSACTIONS)
-        verify(transactionsViewModel).handleIntent(TransactionsIntent.ScrollToTop)
+        testScheduler.runCurrent()
+        assertEquals(NavTab.TRANSACTIONS, received)
+        job.cancel()
     }
 
     @Test
